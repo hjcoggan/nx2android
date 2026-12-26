@@ -129,7 +129,13 @@ def _install(it, arc):
     src = top[0] if len(top) == 1 and top[0].is_dir() and it.folder != 'dotnet' else tmp
     dest = root / it.folder
     backup = root / f'.{it.folder}.previous'
-    shutil.rmtree(backup, ignore_errors=True)
+    # Recover if a prior process stopped between moving the old directory and
+    # installing the staged one.
+    if backup.exists():
+        if not dest.exists():
+            backup.replace(dest)
+        else:
+            shutil.rmtree(backup, ignore_errors=True)
     had_dest = dest.exists()
     if had_dest:
         dest.replace(backup)
